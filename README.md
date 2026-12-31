@@ -6,6 +6,15 @@ A responsive personal mutual-fund research dashboard. NAV, historical NAV, schem
 
 Install Node.js 20.19+ or 22.12+, then run `npm install`, `npm run dev` and open the local URL printed by Vite. `npm run build` performs strict TypeScript checking and production bundling.
 
+## Deploy to Vercel
+
+1. Push this repository to GitHub and import `Shohidh/fundscope` from the Vercel dashboard.
+2. Leave **Root Directory** as `.` and use the committed Vite settings: framework **Vite**, build command `npm run build`, output directory `dist`.
+3. Optionally add the server-only environment variable `FINEDGE_API_KEY` in Vercel Project → Settings → Environment Variables (Production and Preview as needed). Never use a `VITE_` prefix. Without it, official NSE daily P/E still works; P/B remains unavailable.
+4. Deploy. Vercel serves the static React app and the serverless endpoints at `/api/health` and `/api/stock-valuations`.
+
+The browser persists the portfolio and manual transactions in local storage. Vercel's function filesystem is ephemeral; the valuation cache uses `/tmp` for best-effort per-instance reuse and does not survive all cold starts or share state between instances. For durable/shared cache storage, configure a hosted database/KV and replace the cache adapter before relying on historical request caching at scale. NSE limits the available daily P/E history; dates or ISIN mappings without verified data are returned unavailable.
+
 ## Stock valuation setup
 
 The official NSE daily PE Ratio CSV has been verified to include `SYMBOL`, `SYMBOL P/E`, and `ADJUSTED P/E`; the implementation uses the reported `SYMBOL P/E` and leaves P/B unavailable unless FinEdge supplies it. NSE PE archives were verified for at least 2024–2026; older archives returned not found in the probe, so the application fails closed for unavailable dates. NSE's dated CM security master supplies the historical `ISIN` ↔ `TckrSymb` mapping.
